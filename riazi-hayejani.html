@@ -1,0 +1,464 @@
+<!DOCTYPE html>
+<html lang="fa" dir="rtl">
+<head>
+<meta charset="UTF-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1, user-scalable=no" />
+<title>ریاضی هیجانی کلاس اول</title>
+<link rel="preconnect" href="https://fonts.googleapis.com" />
+<link href="https://fonts.googleapis.com/css2?family=Vazirmatn:wght@400;600;700;800;900&display=swap" rel="stylesheet" />
+<style>
+  :root{
+    --bg1:#2A0E61; --bg2:#5B1FA6; --bg3:#8B2FD1;
+    --panel:#FFFFFF; --panel-border:#EFE3FF;
+    --pink:#FF5DA2; --pink-deep:#C7297A;
+    --yellow:#FFC93C; --yellow-deep:#C4900D;
+    --teal:#25D0C4; --teal-deep:#0E8C82;
+    --purple:#8B5CF6; --purple-deep:#5B32B0;
+    --ink:#2B0B4E; --ink-dim:#7B5FA8;
+    --green:#3FCF6E; --green-dark:#0E7A38;
+    --red:#FF5D6C; --red-dark:#8F1F2A;
+  }
+  *{box-sizing:border-box; -webkit-tap-highlight-color:transparent;}
+  html,body{margin:0;padding:0;height:100%;}
+  body{
+    font-family:'Vazirmatn', Tahoma, sans-serif;
+    background: radial-gradient(circle at 30% 0%, var(--bg3) 0%, var(--bg2) 45%, var(--bg1) 100%);
+    min-height:100vh; overflow-x:hidden; color:var(--ink);
+  }
+  .screen{ min-height:100vh; width:100%; display:none; flex-direction:column; align-items:center; padding:20px 14px 50px; }
+  .screen.active{ display:flex; }
+  .wrap{ width:100%; max-width:440px; margin:0 auto; }
+
+  .watermark{ position:fixed; bottom:8px; left:0; right:0; text-align:center; font-size:11px; color:rgba(255,255,255,0.45); letter-spacing:.5px; z-index:50; pointer-events:none; }
+
+  /* ---------- home ---------- */
+  .title{ text-align:center; }
+  .title .emoji{ font-size:46px; filter:drop-shadow(0 4px 10px rgba(0,0,0,0.3)); }
+  .title h1{ font-weight:900; font-size:26px; margin:6px 0 4px; color:#fff; text-shadow:0 2px 8px rgba(0,0,0,0.25); }
+  .title p{ color:#E4D6FF; font-size:13.5px; margin:0; }
+
+  .badges{ display:flex; gap:8px; justify-content:center; margin-top:18px; }
+  .badge{ background:rgba(255,255,255,0.12); border:1px solid rgba(255,255,255,0.25); border-radius:12px; padding:8px 14px; font-size:12.5px; color:#fff; font-weight:700; }
+
+  .btn{ width:100%; padding:17px 0; border-radius:18px; border:none; cursor:pointer; font-family:inherit; font-weight:900; font-size:18px; margin-top:14px; transition:transform .1s; }
+  .btn:active{ transform:translateY(3px); }
+  .btn-play{ background:linear-gradient(135deg, var(--yellow), #FFE07A); color:#4A3300; box-shadow:0 6px 0 0 var(--yellow-deep); }
+  .btn-play:active{ box-shadow:0 3px 0 0 var(--yellow-deep); }
+  .btn-outline{ background:rgba(255,255,255,0.1); color:#fff; border:2px solid rgba(255,255,255,0.35); box-shadow:none; }
+  .btn-outline:active{ transform:none; }
+
+  /* ---------- game top bar ---------- */
+  .topbar{ width:100%; display:flex; align-items:center; justify-content:space-between; margin-bottom:10px; }
+  .hearts{ display:flex; gap:4px; font-size:19px; }
+  .hearts span.lost{ opacity:.25; filter:grayscale(1); }
+  .score-badge{ background:rgba(255,255,255,0.14); border:1px solid rgba(255,255,255,0.3); border-radius:12px; padding:7px 14px; font-weight:900; font-size:14px; color:var(--yellow); }
+
+  .timer-bar-track{ width:100%; height:9px; background:rgba(255,255,255,0.15); border-radius:999px; overflow:hidden; margin-bottom:14px; }
+  .timer-bar-fill{ height:100%; background:linear-gradient(90deg, var(--teal), var(--yellow)); border-radius:999px; }
+
+  .combo-badge{
+    position:absolute; top:6px; left:50%; transform:translateX(-50%) scale(0.8); opacity:0;
+    background:linear-gradient(135deg, var(--pink), #FF8FC0); color:#fff; font-weight:900; font-size:13px;
+    padding:6px 16px; border-radius:999px; box-shadow:0 4px 14px rgba(255,93,162,0.5); transition:all .25s;
+    pointer-events:none; z-index:30;
+  }
+  .combo-badge.show{ opacity:1; transform:translateX(-50%) scale(1); top:2px; }
+
+  /* ---------- question card ---------- */
+  .qcard{
+    width:100%; min-height:230px; background:var(--panel); border-radius:24px; padding:20px;
+    box-shadow:0 14px 34px rgba(0,0,0,0.28); position:relative; display:flex; flex-direction:column; align-items:center; justify-content:center;
+  }
+  .qtype-label{ position:absolute; top:14px; right:16px; background:var(--purple); color:#fff; font-size:11px; font-weight:800; padding:4px 10px; border-radius:8px; }
+  .qtext{ font-weight:800; font-size:17px; color:var(--ink); text-align:center; margin:6px 0 14px; }
+
+  .icon-row{ display:flex; flex-wrap:wrap; gap:8px; justify-content:center; max-width:280px; margin-bottom:6px; }
+  .icon-row span{ font-size:30px; }
+
+  .position-scene{ position:relative; width:220px; height:180px; margin:4px auto 6px; }
+  .pos-center{ position:absolute; top:50%; left:50%; transform:translate(-50%,-50%); font-size:44px; }
+  .pos-target{ position:absolute; font-size:34px; }
+  .pos-top{ top:0; left:50%; transform:translateX(-50%); }
+  .pos-bottom{ bottom:0; left:50%; transform:translateX(-50%); }
+  .pos-left{ left:0; top:50%; transform:translateY(-50%); }
+  .pos-right{ right:0; top:50%; transform:translateY(-50%); }
+
+  .equation{ font-size:38px; font-weight:900; color:var(--purple-deep); text-align:center; margin:8px 0; direction:ltr; }
+
+  .choices{ display:grid; grid-template-columns:1fr 1fr; gap:12px; width:100%; margin-top:16px; }
+  .choice-btn{
+    padding:18px 0; border-radius:16px; font-weight:900; font-size:24px; cursor:pointer; font-family:inherit;
+    background:linear-gradient(135deg, #F4EEFF, #EAE0FF); color:var(--purple-deep); border:2px solid var(--panel-border);
+    transition:all .15s;
+  }
+  .choice-btn.dir{ font-size:15px; }
+  .choice-btn.correct{ background:linear-gradient(135deg, var(--green), #6EE39A); color:#fff; border-color:var(--green); }
+  .choice-btn.wrong{ background:linear-gradient(135deg, var(--red), #FF8792); color:#fff; border-color:var(--red); }
+  .choice-btn:disabled{ opacity:.5; }
+
+  .round-label{ text-align:center; color:#E4D6FF; font-weight:700; font-size:13px; margin-bottom:8px; }
+
+  /* ---------- end screen ---------- */
+  .end-emoji{ font-size:64px; text-align:center; margin-top:6px; }
+  .end-title{ text-align:center; font-weight:900; font-size:23px; color:#fff; margin:8px 0 4px; }
+  .end-sub{ text-align:center; color:#E4D6FF; font-size:14px; margin-bottom:20px; }
+  .stats-grid{ display:grid; grid-template-columns:1fr 1fr; gap:12px; margin-bottom:10px; }
+  .stat-box{ background:rgba(255,255,255,0.1); border:1px solid rgba(255,255,255,0.25); border-radius:16px; padding:16px 0; text-align:center; }
+  .stat-value{ font-weight:900; font-size:24px; color:var(--yellow); }
+  .stat-label{ color:#E4D6FF; font-size:12px; margin-top:4px; }
+</style>
+</head>
+<body>
+
+<!-- ============ HOME ============ -->
+<div id="screen-home" class="screen active">
+  <div class="wrap">
+    <div class="title">
+      <div class="emoji">🚀🔢</div>
+      <h1>ریاضی هیجانی کلاس اول</h1>
+      <p>شمارش، جهت‌یابی، جمع و تفریق رو با سرعت و هیجان تمرین کن!</p>
+    </div>
+    <div class="badges">
+      <div class="badge">⭐ بهترین امتیاز: <span id="best-score">۰</span></div>
+    </div>
+    <button class="btn btn-play" onclick="startGame()">شروع بازی 🎮</button>
+    <button class="btn btn-outline" onclick="goTo('howto')">راهنما</button>
+  </div>
+</div>
+
+<!-- ============ HOW TO ============ -->
+<div id="screen-howto" class="screen">
+  <div class="wrap">
+    <div class="title" style="margin-bottom:14px;">
+      <div class="emoji">📖</div>
+      <h1 style="font-size:20px;">راهنمای بازی</h1>
+    </div>
+    <div style="background:rgba(255,255,255,0.1); border:1px solid rgba(255,255,255,0.25); border-radius:16px; padding:18px; color:#fff; font-size:14px; line-height:2.1;">
+      🔢 <b>شمارش:</b> تعداد شکل‌ها رو بشمار و عدد درست رو بزن<br/>
+      🧭 <b>جهت‌یابی:</b> بگو شکل کوچیک کجای جعبه‌ست (بالا، پایین، چپ، راست)<br/>
+      ➕ <b>جمع و تفریق:</b> جواب درست رو سریع پیدا کن<br/>
+      🔁 <b>قبل و بعد:</b> عدد قبل یا بعد رو انتخاب کن<br/><br/>
+      ⏱️ برای هر سؤال وقت محدود داری، سریع جواب بده!<br/>
+      ❤️ سه‌تا جون داری، با جواب غلط یا تموم‌شدن وقت، یکی از دست می‌ره<br/>
+      🔥 جواب‌های پشت‌سرهم درست، امتیاز بیشتری بهت می‌ده
+    </div>
+    <button class="btn btn-play" onclick="goTo('home')">فهمیدم، بریم! 🚀</button>
+  </div>
+</div>
+
+<!-- ============ GAME ============ -->
+<div id="screen-game" class="screen">
+  <div class="wrap" style="position:relative;">
+    <div class="combo-badge" id="combo-badge">🔥 ترکیب ×۲</div>
+    <div class="topbar">
+      <div class="hearts" id="hearts"></div>
+      <div class="score-badge" id="score-badge">۰ امتیاز</div>
+    </div>
+    <div class="timer-bar-track"><div class="timer-bar-fill" id="timer-fill" style="width:100%;"></div></div>
+    <p class="round-label" id="round-label">سؤال ۱ از ۱۲</p>
+
+    <div class="qcard" id="qcard">
+      <div class="qtype-label" id="qtype-label"></div>
+      <p class="qtext" id="qtext"></p>
+      <div id="qbody"></div>
+    </div>
+
+    <div class="choices" id="choices"></div>
+  </div>
+</div>
+
+<!-- ============ END ============ -->
+<div id="screen-end" class="screen">
+  <div class="wrap" style="text-align:center;">
+    <div class="end-emoji" id="end-emoji">🏆</div>
+    <p class="end-title" id="end-title">آفرین قهرمان!</p>
+    <p class="end-sub" id="end-sub"></p>
+    <div class="stats-grid">
+      <div class="stat-box"><div class="stat-value" id="final-score">۰</div><div class="stat-label">امتیاز</div></div>
+      <div class="stat-box"><div class="stat-value" id="final-combo">۰</div><div class="stat-label">بهترین ترکیب</div></div>
+    </div>
+    <button class="btn btn-play" onclick="startGame()">دوباره بازی کن 🔄</button>
+    <button class="btn btn-outline" onclick="goTo('home')">صفحه اصلی</button>
+  </div>
+</div>
+
+<div class="watermark">@niniphoto2</div>
+
+<script>
+const FA = ["۰","۱","۲","۳","۴","۵","۶","۷","۸","۹"];
+const toFa = n => String(n).split("").map(c => /\d/.test(c) ? FA[+c] : c).join("");
+
+const TOTAL_ROUNDS = 12;
+const TIME_PER_Q = 8000; // ms
+const ICONS_POOL = [
+  {emoji:"🍎", name:"سیب"},
+  {emoji:"⭐", name:"ستاره"},
+  {emoji:"🎈", name:"بادکنک"},
+  {emoji:"🐝", name:"زنبور"},
+  {emoji:"🍓", name:"توت‌فرنگی"},
+  {emoji:"🌸", name:"گل"},
+  {emoji:"🐬", name:"دلفین"},
+  {emoji:"🍪", name:"شیرینی"},
+  {emoji:"⚽", name:"توپ"},
+  {emoji:"🦋", name:"پروانه"}
+];
+
+let score = 0, lives = 3, round = 0, combo = 0, bestCombo = 0;
+let timerInterval = null, timeLeft = 0, locked = false;
+let currentQuestion = null;
+
+function goTo(name){
+  document.querySelectorAll(".screen").forEach(s => s.classList.remove("active"));
+  document.getElementById("screen-" + name).classList.add("active");
+  window.scrollTo(0,0);
+}
+
+function loadBest(){
+  try{
+    const v = localStorage.getItem("riazi-hayejani-best");
+    document.getElementById("best-score").textContent = toFa(v ? parseInt(v,10) : 0);
+  }catch(e){ document.getElementById("best-score").textContent = "۰"; }
+}
+function saveBest(s){
+  try{
+    const cur = parseInt(localStorage.getItem("riazi-hayejani-best") || "0", 10);
+    if(s > cur) localStorage.setItem("riazi-hayejani-best", String(s));
+  }catch(e){}
+}
+loadBest();
+
+/* ---------------- question generators ---------------- */
+function randInt(min, max){ return Math.floor(Math.random()*(max-min+1))+min; }
+function shuffle(arr){
+  const a = arr.slice();
+  for(let i=a.length-1;i>0;i--){ const j = Math.floor(Math.random()*(i+1)); [a[i],a[j]]=[a[j],a[i]]; }
+  return a;
+}
+function makeChoices(correct, min, max){
+  const set = new Set([correct]);
+  while(set.size < 4){
+    const v = randInt(Math.max(min,correct-3), Math.min(max,correct+3));
+    if(v !== correct) set.add(v);
+  }
+  return shuffle(Array.from(set));
+}
+
+function genCounting(){
+  const item = ICONS_POOL[randInt(0, ICONS_POOL.length-1)];
+  const count = randInt(3, 9);
+  const choices = makeChoices(count, 1, 12);
+  return {
+    type:"count", typeLabel:"شمارش 🔢",
+    text:`چندتا ${item.name} می‌بینی؟`,
+    render: (el) => {
+      const row = document.createElement("div");
+      row.className = "icon-row";
+      for(let i=0;i<count;i++){
+        const s = document.createElement("span");
+        s.textContent = item.emoji;
+        row.appendChild(s);
+      }
+      el.appendChild(row);
+    },
+    choices: choices.map(c => ({label: toFa(c), value: c})),
+    answer: count
+  };
+}
+
+function genPosition(){
+  const dirs = ["top","bottom","left","right"];
+  const dirLabels = {top:"بالا", bottom:"پایین", left:"چپ", right:"راست"};
+  const dir = dirs[randInt(0,3)];
+  const centerIcon = "📦";
+  const target = ICONS_POOL[randInt(0, ICONS_POOL.length-1)];
+  const choices = shuffle(dirs);
+  return {
+    type:"position", typeLabel:"جهت‌یابی 🧭",
+    text:`${target.name} کدوم سمت جعبه است؟`,
+    render: (el) => {
+      const scene = document.createElement("div");
+      scene.className = "position-scene";
+      scene.innerHTML = `<div class="pos-center">${centerIcon}</div><div class="pos-target pos-${dir}">${target.emoji}</div>`;
+      el.appendChild(scene);
+    },
+    choices: choices.map(d => ({label: dirLabels[d], value: d, dirClass:true})),
+    answer: dir
+  };
+}
+
+function genAddSub(){
+  const isAdd = Math.random() < 0.5;
+  let a, b, result, text;
+  if(isAdd){
+    a = randInt(1,6); b = randInt(1, 9-a);
+    result = a+b; text = `${a} + ${b} = ؟`;
+  } else {
+    a = randInt(3,9); b = randInt(1,a);
+    result = a-b; text = `${a} − ${b} = ؟`;
+  }
+  const choices = makeChoices(result, 0, 9);
+  return {
+    type:"addsub", typeLabel: isAdd ? "جمع ➕" : "تفریق ➖",
+    text:"جواب درست کدومه؟",
+    render: (el) => {
+      const eq = document.createElement("div");
+      eq.className = "equation";
+      eq.textContent = toFa(a) + (isAdd ? " + " : " − ") + toFa(b) + " = ؟";
+      el.appendChild(eq);
+    },
+    choices: choices.map(c => ({label: toFa(c), value: c})),
+    answer: result
+  };
+}
+
+function genBeforeAfter(){
+  const n = randInt(2, 8);
+  const askBefore = Math.random() < 0.5;
+  const answer = askBefore ? n-1 : n+1;
+  const choices = makeChoices(answer, 0, 9);
+  return {
+    type:"beforeafter", typeLabel:"قبل و بعد 🔁",
+    text: askBefore ? `عدد قبل از ${toFa(n)} کدومه؟` : `عدد بعد از ${toFa(n)} کدومه؟`,
+    render: (el) => {
+      const eq = document.createElement("div");
+      eq.className = "equation";
+      eq.style.fontSize = "30px";
+      eq.textContent = askBefore ? `؟ ، ${toFa(n)}` : `${toFa(n)} ، ؟`;
+      el.appendChild(eq);
+    },
+    choices: choices.map(c => ({label: toFa(c), value: c})),
+    answer: answer
+  };
+}
+
+const GENERATORS = [genCounting, genPosition, genAddSub, genBeforeAfter];
+
+/* ---------------- game flow ---------------- */
+function startGame(){
+  score = 0; lives = 3; round = 0; combo = 0; bestCombo = 0;
+  goTo("game");
+  nextRound();
+}
+
+function renderHearts(){
+  const el = document.getElementById("hearts");
+  el.innerHTML = "";
+  for(let i=0;i<3;i++){
+    const s = document.createElement("span");
+    s.textContent = "❤️";
+    if(i >= lives) s.classList.add("lost");
+    el.appendChild(s);
+  }
+}
+
+function nextRound(){
+  if(lives <= 0){ endGame(false); return; }
+  if(round >= TOTAL_ROUNDS){ endGame(true); return; }
+  round += 1;
+  locked = false;
+  document.getElementById("round-label").textContent = "سؤال " + toFa(round) + " از " + toFa(TOTAL_ROUNDS);
+  document.getElementById("score-badge").textContent = toFa(score) + " امتیاز";
+  renderHearts();
+
+  const gen = GENERATORS[randInt(0, GENERATORS.length-1)];
+  currentQuestion = gen();
+  document.getElementById("qtype-label").textContent = currentQuestion.typeLabel;
+  document.getElementById("qtext").textContent = currentQuestion.text;
+  const qbody = document.getElementById("qbody");
+  qbody.innerHTML = "";
+  currentQuestion.render(qbody);
+
+  const choicesEl = document.getElementById("choices");
+  choicesEl.innerHTML = "";
+  currentQuestion.choices.forEach(ch => {
+    const btn = document.createElement("button");
+    btn.className = "choice-btn" + (ch.dirClass ? " dir" : "");
+    btn.textContent = ch.label;
+    btn.onclick = () => answer(ch.value, btn);
+    choicesEl.appendChild(btn);
+  });
+
+  startTimer();
+}
+
+function startTimer(){
+  clearInterval(timerInterval);
+  timeLeft = TIME_PER_Q;
+  const fill = document.getElementById("timer-fill");
+  fill.style.transition = "none";
+  fill.style.width = "100%";
+  requestAnimationFrame(() => {
+    fill.style.transition = `width ${TIME_PER_Q}ms linear`;
+    fill.style.width = "0%";
+  });
+  timerInterval = setTimeout(() => {
+    if(!locked) answer(null, null);
+  }, TIME_PER_Q);
+}
+
+function answer(value, btnEl){
+  if(locked) return;
+  locked = true;
+  clearTimeout(timerInterval);
+
+  const correct = value !== null && value === currentQuestion.answer;
+  const buttons = document.querySelectorAll(".choice-btn");
+  buttons.forEach(b => b.disabled = true);
+
+  if(correct){
+    combo += 1;
+    bestCombo = Math.max(bestCombo, combo);
+    const bonus = Math.min(combo, 5) * 5;
+    score += 10 + bonus;
+    if(btnEl) btnEl.classList.add("correct");
+    if(combo >= 2) showCombo();
+  } else {
+    combo = 0;
+    lives -= 1;
+    if(btnEl) btnEl.classList.add("wrong");
+    // highlight correct one
+    buttons.forEach(b => {
+      currentQuestion.choices.forEach(ch => {
+        if(b.textContent === (ch.label) && ch.value === currentQuestion.answer){
+          b.classList.add("correct");
+        }
+      });
+    });
+  }
+
+  document.getElementById("score-badge").textContent = toFa(score) + " امتیاز";
+  renderHearts();
+
+  setTimeout(nextRound, 900);
+}
+
+function showCombo(){
+  const el = document.getElementById("combo-badge");
+  el.textContent = "🔥 ترکیب ×" + toFa(combo);
+  el.classList.add("show");
+  setTimeout(() => el.classList.remove("show"), 700);
+}
+
+function endGame(finishedAll){
+  clearTimeout(timerInterval);
+  saveBest(score);
+  loadBest();
+  const emoji = document.getElementById("end-emoji");
+  const title = document.getElementById("end-title");
+  const sub = document.getElementById("end-sub");
+  if(!finishedAll){
+    emoji.textContent = "💪";
+    title.textContent = "بازم تلاش کن!";
+    sub.textContent = "جون‌هات تموم شد، ولی امتیاز خوبی گرفتی";
+  } else {
+    emoji.textContent = "🏆";
+    title.textContent = "آفرین قهرمان!";
+    sub.textContent = "همه‌ی سؤال‌ها رو تموم کردی";
+  }
+  document.getElementById("final-score").textContent = toFa(score);
+  document.getElementById("final-combo").textContent = toFa(bestCombo);
+  goTo("end");
+}
+</script>
+</body>
+</html>
